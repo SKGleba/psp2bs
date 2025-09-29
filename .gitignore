@@ -1,0 +1,8 @@
+*
+!.gitignore
+!README.md
+!bsmgr.sh
+!bsmgr.ct.sh
+!bscfg.host.sh
+!bsctf.docker.sh
+!bsctf.container.sh
