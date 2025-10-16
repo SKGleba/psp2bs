@@ -1,6 +1,11 @@
 # Docker management functions
 CONTAINER_RUNNER="${CONTAINER_FW}"
 
+if [[ "${CONTAINER_NETWORK}" == "auto" ]]; then
+    if [[ "${CONTAINER_FW}" == "docker" ]]; then CONTAINER_NETWORK="host"
+    else CONTAINER_NETWORK="default"; fi
+fi
+
 function exec_container() {
     bs_log "exec \"$@\""
     ${CONTAINER_RUNNER} exec -it \
@@ -14,7 +19,7 @@ function exec_container() {
 
 function run_container() {
     bs_log "run \"$@\""
-    ${CONTAINER_RUNNER} run --remove \
+    ${CONTAINER_RUNNER} run --rm \
         --interactive \
         --user $(id -u):$(id -g) \
         --workdir "$(pwd)" \
@@ -22,6 +27,7 @@ function run_container() {
         --cpus ${CONTAINER_CPUS} \
         --memory ${CONTAINER_MEM} \
         --platform linux/${CONTAINER_ARCH} \
+        --network ${CONTAINER_NETWORK} \
         ${CONTAINER_IDVOLS[@]} \
         ${CONTAINER_NAME}:latest bash -c "${CONTAINER_EXEC_PREFIX} $@"
     local ret=$?
@@ -41,7 +47,9 @@ function build_container() {
     done
     bs_log "Dockerfile created at ${CONTAINER_DOCKERFILE}"
     bs_log "Building the container image..."
-    ${CONTAINER_RUNNER} build --arch ${CONTAINER_ARCH} -t ${CONTAINER_NAME} -f ${CONTAINER_DOCKERFILE} ${PSP2BS_PATH}
+    if [[ "${CONTAINER_FW}" == "docker" ]]; then
+        ${CONTAINER_RUNNER} build --platform linux/${CONTAINER_ARCH} --network ${CONTAINER_NETWORK} -t ${CONTAINER_NAME} -f ${CONTAINER_DOCKERFILE} ${PSP2BS_PATH};
+    else ${CONTAINER_RUNNER} build --arch ${CONTAINER_ARCH} --network ${CONTAINER_NETWORK} -t ${CONTAINER_NAME} -f ${CONTAINER_DOCKERFILE} ${PSP2BS_PATH}; fi
     [[ $? -ne 0 ]] && { bs_log "Failed to build the container image."; exit 1; }
     bs_log "Container image built successfully."
     return 0

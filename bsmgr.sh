@@ -158,10 +158,12 @@ function main_ct() {
                 bs_log "Usage: bsmgr install <reqs|vitasdk|mepsdk|pspsdk|all>"
                 exit 1
             fi
-            case $cstatus in
-                2) bs_log "Container does not exist." ; exit 1 ;;
-                1) bs_log "Container is stopped. Starting it..."; start_container ;;
-            esac
+            if [[ ${CONTAINER_PERSISTENT} -eq 1 ]]; then
+                case $cstatus in
+                    2) bs_log "Container does not exist." ; exit 1 ;;
+                    1) bs_log "Container is stopped. Starting it..."; start_container ;;
+                esac
+            fi
             case "$1" in
                 reqs|requirements)
                     install_reqs
@@ -220,10 +222,12 @@ function main_ct() {
             fi
             ;;
         enter)
-            case $cstatus in
-                2) bs_log "ERROR: psp2bs container does not exist!" ; exit 1 ;;
-                1) bs_log "psp2bs container is stopped. Starting it..."; start_container ;;
-            esac
+            if [[ ${CONTAINER_PERSISTENT} -eq 1 ]]; then
+                case $cstatus in
+                    2) bs_log "ERROR: psp2bs container does not exist!" ; exit 1 ;;
+                    1) bs_log "psp2bs container is stopped. Starting it..."; start_container ;;
+                esac
+            fi
             $PSP2BS_XFUNC "bash -i"
             ret=$?
             ;;
